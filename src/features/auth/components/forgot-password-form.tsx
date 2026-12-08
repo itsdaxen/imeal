@@ -1,19 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { MailCheck } from "lucide-react";
-import { Button, Input, Label, TextField } from "@heroui/react";
+import { Input, Label, TextField } from "@heroui/react";
 
-import { requestPasswordReset, type AuthFormState } from "../auth.actions";
+import { requestPasswordReset } from "../auth.actions";
 import { FormMessage } from "@/components/ui/form-message";
+import { AuthSubmit, useAuthForm } from "./auth-submit";
 
 const RESEND_SECONDS = 30;
 
 export function ForgotPasswordForm() {
-  const [state, formAction, isPending] = useActionState<
-    AuthFormState,
-    FormData
-  >(requestPasswordReset, {});
+  const [state, formAction, isPending] = useAuthForm(requestPasswordReset);
 
   if (state.sentTo) {
     return <SentPanel email={state.sentTo} />;
@@ -30,9 +28,9 @@ export function ForgotPasswordForm() {
         <Input autoComplete="email" placeholder="you@example.com" />
       </TextField>
 
-      <Button className="w-full" isPending={isPending} type="submit">
+      <AuthSubmit attempt={state.attempt} isPending={isPending}>
         {isPending ? "Sending…" : "Send a reset link"}
-      </Button>
+      </AuthSubmit>
     </form>
   );
 }
@@ -42,10 +40,7 @@ export function ForgotPasswordForm() {
  * screen has to say where the link went and what to do while it has not arrived.
  */
 function SentPanel({ email }: { email: string }) {
-  const [state, formAction, isPending] = useActionState<
-    AuthFormState,
-    FormData
-  >(requestPasswordReset, {});
+  const [state, formAction, isPending] = useAuthForm(requestPasswordReset);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
 
   useEffect(() => {
@@ -83,23 +78,26 @@ function SentPanel({ email }: { email: string }) {
         <FormMessage tone="notice">Sent again just now.</FormMessage>
       ) : null}
 
+      {state.error ? (
+        <FormMessage tone="error">{state.error}</FormMessage>
+      ) : null}
+
       <form
         action={formAction}
         className="all-required flex flex-col gap-3"
         onSubmit={() => setSecondsLeft(RESEND_SECONDS)}
       >
         <input name="email" type="hidden" value={email} />
-        <Button
-          className="w-full"
+        <AuthSubmit
+          attempt={state.attempt}
           isDisabled={secondsLeft > 0}
           isPending={isPending}
-          type="submit"
           variant="tertiary"
         >
           {secondsLeft > 0
             ? `Resend in ${secondsLeft}s`
             : "Send the link again"}
-        </Button>
+        </AuthSubmit>
       </form>
     </div>
   );

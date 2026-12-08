@@ -1,16 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Description, Input, Label, TextField } from "@heroui/react";
+import { Description, Input, Label, TextField } from "@heroui/react";
 
-import { signUp, type AuthFormState } from "../auth.actions";
+import { signUp } from "../auth.actions";
 import { FormMessage } from "@/components/ui/form-message";
+import { AuthSubmit, useAuthForm } from "./auth-submit";
 
 export function SignUpForm() {
-  const [state, formAction, isPending] = useActionState<
-    AuthFormState,
-    FormData
-  >(signUp, {});
+  const [state, formAction, isPending] = useAuthForm(signUp);
 
   if (state.notice) {
     return <FormMessage tone="notice">{state.notice}</FormMessage>;
@@ -38,9 +35,9 @@ export function SignUpForm() {
         <Description>At least 8 characters.</Description>
       </TextField>
 
-      <Button className="w-full" isPending={isPending} type="submit">
+      <AuthSubmit attempt={state.attempt} isPending={isPending}>
         {isPending ? "Creating account…" : "Create account"}
-      </Button>
+      </AuthSubmit>
     </form>
   );
 }

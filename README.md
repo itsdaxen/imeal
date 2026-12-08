@@ -63,14 +63,15 @@ pnpm install
 Create a Supabase project, then copy `.env.example` to `.env.local` and fill it in
 from the project's API settings:
 
-| Variable                               | Purpose                                                                       |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL, used by browser and server code.                                 |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key; every request is still constrained by Row Level Security.    |
-| `SUPABASE_SERVICE_KEY`                 | Server-only. Bypasses Row Level Security, so it must never reach the browser. |
-| `OPENAI_API_KEY`                       | Server-only. Enables reviewed shopping-list organization.                     |
-| `OPENAI_ORGANIZER_MODEL`               | Optional model override; defaults to `gpt-5.6-luna`.                          |
-| `OPENAI_ORGANIZER_REASONING`           | Optional reasoning override; defaults to `none` for responsive organization.  |
+| Variable                               | Purpose                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL, used by browser and server code.                                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key; every request is still constrained by Row Level Security.             |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Optional public widget key for the auth forms. Set the widget secret in Supabase Auth. |
+| `SUPABASE_SERVICE_KEY`                 | Server-only. Bypasses Row Level Security, so it must never reach the browser.          |
+| `OPENAI_API_KEY`                       | Server-only. Enables reviewed shopping-list organization.                              |
+| `OPENAI_ORGANIZER_MODEL`               | Optional model override; defaults to `gpt-5.6-luna`.                                   |
+| `OPENAI_ORGANIZER_REASONING`           | Optional reasoning override; defaults to `none` for responsive organization.           |
 
 Apply the schema with the Supabase CLI, then start the app:
 
@@ -87,7 +88,8 @@ pnpm check   # format check, lint, typecheck, tests, dependency audit, and a pro
 ```
 
 Three checks run against a real project rather than in CI. They create and delete
-throwaway users and need `SUPABASE_SERVICE_KEY`, so they sit outside `pnpm check`:
+throwaway users and need `SUPABASE_SERVICE_KEY`, so they sit outside `pnpm check`.
+Point them at a local or test Supabase project where CAPTCHA is disabled:
 
 ```bash
 set -a; . ./.env.local; set +a && pnpm verify:rls      # the access matrix

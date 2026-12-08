@@ -1,16 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Input, Label, TextField } from "@heroui/react";
+import { Input, Label, TextField } from "@heroui/react";
 
-import { signIn, type AuthFormState } from "../auth.actions";
+import { signIn } from "../auth.actions";
 import { FormMessage } from "@/components/ui/form-message";
+import { AuthSubmit, useAuthForm } from "./auth-submit";
 
 export function SignInForm({ next }: { next?: string }) {
-  const [state, formAction, isPending] = useActionState<
-    AuthFormState,
-    FormData
-  >(signIn, {});
+  const [state, formAction, isPending] = useAuthForm(signIn);
 
   return (
     <form action={formAction} className="all-required flex flex-col gap-5">
@@ -30,9 +27,9 @@ export function SignInForm({ next }: { next?: string }) {
         <Input autoComplete="current-password" />
       </TextField>
 
-      <Button className="w-full" isPending={isPending} type="submit">
+      <AuthSubmit attempt={state.attempt} isPending={isPending}>
         {isPending ? "Signing in…" : "Sign in"}
-      </Button>
+      </AuthSubmit>
     </form>
   );
 }

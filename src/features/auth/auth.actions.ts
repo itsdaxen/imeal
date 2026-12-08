@@ -22,6 +22,14 @@ export type AuthFormState = {
 };
 
 const SIGNED_IN_HOME = "/";
+const CAPTCHA_ERROR = "Complete the verification and try again.";
+
+function readCaptchaToken(formData: FormData) {
+  const token = formData.get("cf-turnstile-response");
+  if (typeof token === "string" && token.length > 0 && token.length <= 2048) {
+    return token;
+  }
+}
 
 export async function signIn(
   _previous: AuthFormState,
@@ -36,13 +44,23 @@ export async function signIn(
     return { error: firstIssue(parsed.error, "Check the form and try again.") };
   }
 
+  const captchaToken = readCaptchaToken(formData);
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+    return { error: CAPTCHA_ERROR };
+  }
+
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    ...parsed.data,
+    options: { captchaToken },
+  });
 
   if (error) {
     // Supabase already collapses unknown-email and wrong-password into one
     // message; keep it that way so the form cannot confirm an address exists.
-    return { error: error.message };
+    return {
+      error: error.code === "captcha_failed" ? CAPTCHA_ERROR : error.message,
+    };
   }
 
   redirect(
@@ -64,6 +82,11 @@ export async function signUp(
     return { error: firstIssue(parsed.error, "Check the form and try again.") };
   }
 
+  const captchaToken = readCaptchaToken(formData);
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+    return { error: CAPTCHA_ERROR };
+  }
+
   const requestHeaders = await headers();
   const origin = requestHeaders.get("origin");
   const supabase = await createSupabaseServerClient();
@@ -72,13 +95,16 @@ export async function signUp(
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      captchaToken,
       emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
       data: { display_name: parsed.data.displayName || null },
     },
   });
 
   if (error) {
-    return { error: error.message };
+    return {
+      error: error.code === "captcha_failed" ? CAPTCHA_ERROR : error.message,
+    };
   }
 
   return { notice: "Check your email to confirm your account." };
@@ -105,15 +131,28 @@ export async function requestPasswordReset(
     return { error: firstIssue(parsed.error, "Check the form and try again.") };
   }
 
+  const captchaToken = readCaptchaToken(formData);
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+    return { error: CAPTCHA_ERROR };
+  }
+
   const requestHeaders = await headers();
   const origin = requestHeaders.get("origin");
   const supabase = await createSupabaseServerClient();
 
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: origin
-      ? `${origin}/auth/callback?next=/reset-password`
-      : undefined,
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data.email,
+    {
+      captchaToken,
+      redirectTo: origin
+        ? `${origin}/auth/callback?next=/reset-password`
+        : undefined,
+    },
+  );
+
+  if (error?.code === "captcha_failed") {
+    return { error: CAPTCHA_ERROR };
+  }
 
   // The same answer either way: telling the sender whether an account exists
   // would turn this form into an account-existence oracle.
