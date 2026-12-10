@@ -47,7 +47,7 @@
     "@supabase/supabase-js": "^2.116.0",
     "class-variance-authority": "^0.7.1",
     "lucide-react": "^1.43.0",
-    "next": "16.3.4",
+    "next": "16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "zod": "^4.5.4"
@@ -63,7 +63,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.0.4",
     "eslint": "^9",
-    "eslint-config-next": "16.3.4",
+    "eslint-config-next": "16.5.1",
     "jsdom": "^29.1.1",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",

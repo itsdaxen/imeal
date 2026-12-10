@@ -9,7 +9,6 @@ allowBuilds:
 # dependency ships a patched compatible range.
 overrides:
   "next>postcss": 8.5.28
-  "next>sharp": 0.35.4
   "minimatch@3.1.5>brace-expansion": 5.0.9
   "minimatch@10.2.5>brace-expansion": 5.0.9
   "js-yaml@4": 4.3.2
